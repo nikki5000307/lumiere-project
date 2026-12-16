@@ -1,7 +1,7 @@
 const { verifyToken } = require("../services/tokenService");
 
 /** Factory so the JWT secret comes from validated config rather than process.env at call time. */
-function requireAdmin(jwtSecret) {
+function requireRole(role, jwtSecret) {
   return (req, res, next) => {
     const header = req.headers.authorization || "";
     const [scheme, token] = header.split(" ");
@@ -10,7 +10,8 @@ function requireAdmin(jwtSecret) {
     }
     try {
       const payload = verifyToken(token, jwtSecret);
-      if (payload.role !== "admin") return res.status(403).json({ message: "Forbidden." });
+      if (payload.role !== role)
+        return res.status(403).json({ message: "Forbidden." });
       req.auth = { userId: payload.sub, role: payload.role };
       next();
     } catch {
@@ -19,4 +20,7 @@ function requireAdmin(jwtSecret) {
   };
 }
 
-module.exports = { requireAdmin };
+const requireAdmin = (jwtSecret) => requireRole("admin", jwtSecret);
+const requireCustomer = (jwtSecret) => requireRole("customer", jwtSecret);
+
+module.exports = { requireAdmin, requireCustomer };

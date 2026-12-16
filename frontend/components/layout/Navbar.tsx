@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { NAV_LINKS } from "@/components/layout/nav-links";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { useToast } from "@/components/ui/Toast";
 
 const ACTIVE =
   "px-4 py-2 uppercase tracking-wider transition-all duration-200 bg-primary-fixed text-on-primary-fixed font-bold rounded-full shadow-[0_2px_10px_rgba(255,93,143,0.15)]";
@@ -18,6 +20,14 @@ const LOGO_SRC =
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { customer, openAuth, signOut } = useAuth();
+  const toast = useToast();
+
+  function handleAccountClick() {
+    if (!customer) return openAuth("login");
+    signOut();
+    toast.success("You've been signed out. See you soon!");
+  }
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -65,7 +75,9 @@ export default function Navbar() {
             href="#"
           >
             <Icon name="auto_awesome" className="text-[16px]" />
-            <span className="hidden sm:inline">Shop on Amazon &amp; Meesho</span>
+            <span className="hidden sm:inline">
+              Shop on Amazon &amp; Meesho
+            </span>
             <span className="sm:hidden">Shop</span>
           </a>
           <button
@@ -78,9 +90,19 @@ export default function Navbar() {
           >
             <Icon name={open ? "close" : "menu"} className="text-[18px]" />
           </button>
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+          <button
+            type="button"
+            onClick={handleAccountClick}
+            aria-label={
+              customer ? `Signed in as ${customer.name}. Sign out` : "Sign in"
+            }
+            title={
+              customer ? `${customer.name} — click to sign out` : "Sign in"
+            }
+            className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm"
+          >
             <Icon name="person" className="text-on-primary text-[18px]" />
-          </div>
+          </button>
         </div>
       </div>
 

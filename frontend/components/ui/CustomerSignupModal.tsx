@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Icon from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api/client";
-import { registerCustomer } from "@/lib/api/customers";
+import { loginCustomer, signupCustomer } from "@/lib/api/customers";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/Toast";
 
 const STORAGE_KEY = "lumiere_signup_dismissed";
@@ -28,38 +29,60 @@ function setDismissed(days: number) {
 
 export default function CustomerSignupModal() {
   const toast = useToast();
-  const [open, setOpen] = useState(false);
+  const { customer, loading, modal, openAuth, closeAuth, setMode, signIn } = useAuth();
+  const open = modal.open;
+  const isSignup = modal.mode === "signup";
   const [closing, setClosing] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const autoOpened = useRef(false);
 
+  // Welcome popup: once the session check finishes, show it to signed-out visitors who haven't dismissed it.
   useEffect(() => {
+    if (loading || customer || autoOpened.current) return;
+    autoOpened.current = true;
     const timer = setTimeout(() => {
-      if (!isDismissed()) setOpen(true);
+      if (!isDismissed()) openAuth("signup");
     }, 1500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [loading, customer, openAuth]);
 
-  const close = useCallback((days = DISMISS_DAYS) => {
-    setClosing(true);
-    setDismissed(days);
-    setTimeout(() => {
-      setOpen(false);
-      setClosing(false);
-    }, 300);
-  }, []);
+  const close = useCallback(
+    (days = DISMISS_DAYS) => {
+      setClosing(true);
+      setDismissed(days);
+      setTimeout(() => {
+        closeAuth();
+        setClosing(false);
+        setPassword("");
+        setFieldErrors({});
+      }, 300);
+    },
+    [closeAuth],
+  );
+
+  function switchMode() {
+    setMode(isSignup ? "login" : "signup");
+    setPassword("");
+    setFieldErrors({});
+  }
 
   function validate(): boolean {
     const errs: Record<string, string> = {};
-    if (!name.trim()) errs.name = "Name is required.";
+    if (isSignup && !name.trim()) errs.name = "Name is required.";
     if (!email.trim()) errs.email = "Email is required.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "Please enter a valid email.";
-    if (!phone.trim()) errs.phone = "Phone number is required.";
-    else if (phone.replace(/\D/g, "").length < 7) errs.phone = "Please enter a valid phone number.";
+    if (isSignup) {
+      if (!phone.trim()) errs.phone = "Phone number is required.";
+      else if (phone.replace(/\D/g, "").length < 7) errs.phone = "Please enter a valid phone number.";
+    }
+    if (!password) errs.password = "Password is required.";
+    else if (isSignup && password.length < 8) errs.password = "Password must be at least 8 characters.";
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
   }
@@ -69,7 +92,10 @@ export default function CustomerSignupModal() {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      const res = await registerCustomer({ name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim(), marketingConsent: consent });
+      const res = isSignup
+        ? await signupCustomer({ name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim(), password, marketingConsent: consent })
+        : await loginCustomer({ email: email.trim().toLowerCase(), password });
+      signIn(res.token, res.customer);
       toast.success(res.message);
       close(365);
     } catch (err) {
@@ -113,33 +139,37 @@ export default function CustomerSignupModal() {
             <Icon name="local_fire_department" filled className="text-primary text-[28px]" />
           </div>
           <h2 className="font-headline font-extrabold text-2xl text-on-surface tracking-tight">
-            Welcome to Lumière
+            {isSignup ? "Welcome to Lumière" : "Welcome back"}
           </h2>
           <p className="text-sm text-on-surface-variant leading-relaxed max-w-xs">
-            Discover beautiful candles crafted to make every moment special.
+            {isSignup
+              ? "Discover beautiful candles crafted to make every moment special."
+              : "Sign in to your Lumière account."}
           </p>
         </div>
 
         {/* Form */}
         <form className="flex flex-col gap-4 px-8 pt-4 pb-8" onSubmit={handleSubmit} noValidate>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="signup-name" className="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">
-              Full Name
-            </label>
-            <input
-              id="signup-name"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setFieldErrors((p) => { const n = { ...p }; delete n.name; return n; }); }}
-              className={cn(
-                "px-4 py-3 rounded-full bg-surface-container-low text-on-surface text-sm font-body placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary transition-shadow",
-                fieldErrors.name && "ring-2 ring-error",
-              )}
-              placeholder="e.g. Priya Sharma"
-            />
-            {fieldErrors.name && <span className="text-xs text-error pl-4">{fieldErrors.name}</span>}
-          </div>
+          {isSignup && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="signup-name" className="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">
+                Full Name
+              </label>
+              <input
+                id="signup-name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => { setName(e.target.value); setFieldErrors((p) => { const n = { ...p }; delete n.name; return n; }); }}
+                className={cn(
+                  "px-4 py-3 rounded-full bg-surface-container-low text-on-surface text-sm font-body placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary transition-shadow",
+                  fieldErrors.name && "ring-2 ring-error",
+                )}
+                placeholder="e.g. Priya Sharma"
+              />
+              {fieldErrors.name && <span className="text-xs text-error pl-4">{fieldErrors.name}</span>}
+            </div>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="signup-email" className="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">
@@ -161,43 +191,73 @@ export default function CustomerSignupModal() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="signup-phone" className="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">
-              Mobile Number
+            <label htmlFor="signup-password" className="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">
+              Password
             </label>
             <input
-              id="signup-phone"
-              type="tel"
-              autoComplete="tel"
-              value={phone}
-              onChange={(e) => { setPhone(e.target.value); setFieldErrors((p) => { const n = { ...p }; delete n.phone; return n; }); }}
+              id="signup-password"
+              type="password"
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setFieldErrors((p) => { const n = { ...p }; delete n.password; return n; }); }}
               className={cn(
                 "px-4 py-3 rounded-full bg-surface-container-low text-on-surface text-sm font-body placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary transition-shadow",
-                fieldErrors.phone && "ring-2 ring-error",
+                fieldErrors.password && "ring-2 ring-error",
               )}
-              placeholder="+91 98765 43210"
+              placeholder={isSignup ? "At least 8 characters" : "Your password"}
             />
-            {fieldErrors.phone && <span className="text-xs text-error pl-4">{fieldErrors.phone}</span>}
+            {fieldErrors.password && <span className="text-xs text-error pl-4">{fieldErrors.password}</span>}
           </div>
 
-          <label className="flex items-start gap-3 cursor-pointer select-none px-1">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded accent-primary"
-            />
-            <span className="text-xs text-on-surface-variant leading-relaxed">
-              I&apos;d like to receive updates about new candles, offers, and exclusive collections.
-            </span>
-          </label>
+          {isSignup && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="signup-phone" className="font-label text-xs uppercase tracking-wider text-on-surface-variant font-bold">
+                Mobile Number
+              </label>
+              <input
+                id="signup-phone"
+                type="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => { setPhone(e.target.value); setFieldErrors((p) => { const n = { ...p }; delete n.phone; return n; }); }}
+                className={cn(
+                  "px-4 py-3 rounded-full bg-surface-container-low text-on-surface text-sm font-body placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary transition-shadow",
+                  fieldErrors.phone && "ring-2 ring-error",
+                )}
+                placeholder="+91 98765 43210"
+              />
+              {fieldErrors.phone && <span className="text-xs text-error pl-4">{fieldErrors.phone}</span>}
+            </div>
+          )}
+
+          {isSignup && (
+            <label className="flex items-start gap-3 cursor-pointer select-none px-1">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded accent-primary"
+              />
+              <span className="text-xs text-on-surface-variant leading-relaxed">
+                I&apos;d like to receive updates about new candles, offers, and exclusive collections.
+              </span>
+            </label>
+          )}
 
           <button
             type="submit"
             disabled={submitting}
             className="mt-2 w-full rounded-full bg-primary-container hover:bg-primary text-on-primary font-label font-bold text-sm tracking-wider uppercase py-3.5 shadow-[0_3px_0_#b32057] active:shadow-none active:translate-y-1 transition-all disabled:opacity-70"
           >
-            {submitting ? "Creating Account…" : "Create Account"}
+            {isSignup ? (submitting ? "Creating Account…" : "Create Account") : submitting ? "Signing In…" : "Sign In"}
           </button>
+
+          <p className="text-xs text-on-surface-variant text-center">
+            {isSignup ? "Already have an account? " : "New to Lumière? "}
+            <button type="button" onClick={switchMode} className="font-bold text-primary hover:underline">
+              {isSignup ? "Sign in" : "Create one"}
+            </button>
+          </p>
 
           <p className="text-[11px] text-on-surface-variant/70 text-center leading-relaxed px-4">
             By continuing, you agree to our privacy policy. We only use your information to improve your experience and will never share it with third parties.

@@ -24,12 +24,27 @@ export interface CustomerSignupInput {
   name: string;
   email: string;
   phone: string;
+  password: string;
   marketingConsent: boolean;
 }
 
-export interface CustomerSignupResponse {
+export interface CustomerLoginInput {
+  email: string;
+  password: string;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  marketingConsent: boolean;
+}
+
+export interface AuthResponse {
   message: string;
-  returning: boolean;
+  token: string;
+  customer: Customer;
 }
 
 export interface CustomizationDetails {

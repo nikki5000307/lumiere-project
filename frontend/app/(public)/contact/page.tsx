@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Have a question, need help, or want a custom candle? Reach out to Lumière Candles.",
+  description:
+    "Have a question, need help, or want a custom candle? Reach out to Lumière Candles.",
 };
 
 export default function ContactPage() {
@@ -21,7 +22,8 @@ export default function ContactPage() {
             We&apos;d Love to Hear From You
           </h1>
           <p className="text-base text-on-surface-variant leading-relaxed max-w-lg">
-            Have a question, need help, or want a candle made just for you? We&apos;re here to help.
+            Have a question, need help, or want a candle made just for you?
+            We&apos;re here to help.
           </p>
         </div>
       </div>
@@ -32,10 +34,12 @@ export default function ContactPage() {
         {/* WhatsApp CTA */}
         <div className="mt-16 rounded-2xl bg-surface-container-low p-8 md:p-10 flex flex-col md:flex-row items-center gap-6">
           <div className="flex-1 flex flex-col gap-3">
-            <h2 className="font-headline font-extrabold text-xl text-on-surface">Prefer WhatsApp?</h2>
+            <h2 className="font-headline font-extrabold text-xl text-on-surface">
+              Prefer WhatsApp?
+            </h2>
             <p className="text-sm text-on-surface-variant leading-relaxed">
-              Have a quick question or a custom candle idea? Message us directly on WhatsApp, and
-              we&apos;ll be happy to help.
+              Have a quick question or a custom candle idea? Message us directly
+              on WhatsApp, and we&apos;ll be happy to help.
             </p>
           </div>
           <WhatsAppButton label="Chat on WhatsApp" />
@@ -47,22 +51,39 @@ export default function ContactPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-fixed">
               <Icon name="schedule" className="text-secondary text-[22px]" />
             </div>
-            <h3 className="font-label font-bold text-sm text-on-surface">Response Time</h3>
-            <p className="text-xs text-on-surface-variant">We typically respond within 24 hours on business days.</p>
+            <h3 className="font-label font-bold text-sm text-on-surface">
+              Response Time
+            </h3>
+            <p className="text-xs text-on-surface-variant">
+              We typically respond within 24 hours on business days.
+            </p>
           </div>
           <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-container-lowest p-6 text-center shadow-sm">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-fixed">
               <Icon name="palette" className="text-primary text-[22px]" />
             </div>
-            <h3 className="font-label font-bold text-sm text-on-surface">Custom Orders</h3>
-            <p className="text-xs text-on-surface-variant">Select "Customized Candles" above to tell us your dream candle details.</p>
+            <h3 className="font-label font-bold text-sm text-on-surface">
+              Custom Orders
+            </h3>
+            <p className="text-xs text-on-surface-variant">
+              Select &quot;Customized Candles&quot; above to tell us your dream
+              candle details.
+            </p>
           </div>
           <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-container-lowest p-6 text-center shadow-sm">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-tertiary-fixed">
-              <Icon name="verified_user" className="text-tertiary text-[22px]" />
+              <Icon
+                name="verified_user"
+                className="text-tertiary text-[22px]"
+              />
             </div>
-            <h3 className="font-label font-bold text-sm text-on-surface">Your Privacy</h3>
-            <p className="text-xs text-on-surface-variant">Your information is safe with us. We never share your data with third parties.</p>
+            <h3 className="font-label font-bold text-sm text-on-surface">
+              Your Privacy
+            </h3>
+            <p className="text-xs text-on-surface-variant">
+              Your information is safe with us. We never share your data with
+              third parties.
+            </p>
           </div>
         </div>
       </div>
