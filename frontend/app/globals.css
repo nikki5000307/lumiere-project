@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global rules carried over from the Stitch pages (identical on all four). */
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.kawaii-bg {
+  background-color: #fbf9f5;
+  background-image: radial-gradient(#ffd9e0 0.85px, transparent 0.85px),
+    radial-gradient(#70f8e8 0.85px, #fbf9f5 0.85px);
+  background-size: 34px 34px;
+  background-position: 0 0, 17px 17px;
+}
