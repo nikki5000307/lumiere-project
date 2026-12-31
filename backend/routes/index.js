@@ -97,14 +97,25 @@ const contactSchema = z.object({
     .toLowerCase()
     .email("Please enter a valid email address.")
     .max(254),
-  phone: z.string().trim().max(20).optional().default(""),
-  queryType: z.enum(QUERY_TYPES),
+  phone: z
+    .string()
+    .trim()
+    .max(20, "Please enter a valid phone number.")
+    .refine(
+      (v) => !v || (/^\+?[\d\s()-]+$/.test(v) && v.replace(/\D/g, "").length >= 7),
+      "Please enter a valid phone number.",
+    )
+    .optional()
+    .default(""),
+  queryType: z.enum(QUERY_TYPES, {
+    errorMap: () => ({ message: "Please select a query type." }),
+  }),
   subject: z.string().trim().min(1, "Subject is required.").max(200),
   message: z.string().trim().min(1, "Message is required.").max(5000),
   customizationDetails: customizationDetailsSchema,
 });
 
-function buildRouter({ jwtSecret }) {
+function buildRouter({ jwtSecret, mailer = null }) {
   const router = express.Router();
   const adminOnly = requireAdmin(jwtSecret);
   const customerOnly = requireCustomer(jwtSecret);
@@ -153,7 +164,7 @@ function buildRouter({ jwtSecret }) {
     "/contact",
     limiter(10),
     validateBody(contactSchema),
-    asyncHandler(contact.create),
+    asyncHandler(contact.create(mailer)),
   );
   router.get("/contact", adminOnly, asyncHandler(contact.list));
 

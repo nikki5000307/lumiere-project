@@ -34,7 +34,9 @@ const contactInquirySchema = new mongoose.Schema(
     subject: { type: String, required: true, trim: true },
     message: { type: String, required: true, trim: true },
     customizationDetails: { type: customizationSchema, default: undefined },
-    status: { type: String, enum: ["new", "in_progress", "resolved"], default: "new" },
+    status: { type: String, enum: ["PENDING", "IN_PROGRESS", "RESOLVED"], default: "PENDING" },
+    // Outcome of the admin notification, so failed sends can be found and followed up.
+    emailStatus: { type: String, enum: ["PENDING", "SENT", "FAILED", "SKIPPED"], default: "PENDING" },
   },
   { timestamps: true },
 );
