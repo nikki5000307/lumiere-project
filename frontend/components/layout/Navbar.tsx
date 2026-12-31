@@ -7,7 +7,7 @@ import Icon from "@/components/ui/Icon";
 import { NAV_LINKS } from "@/components/layout/nav-links";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useToast } from "@/components/ui/Toast";
+import AccountModal from "@/components/auth/AccountModal";
 
 const ACTIVE =
   "px-4 py-2 uppercase tracking-wider transition-all duration-200 bg-primary-fixed text-on-primary-fixed font-bold rounded-full shadow-[0_2px_10px_rgba(255,93,143,0.15)]";
@@ -20,16 +20,19 @@ const LOGO_SRC =
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { customer, openAuth, signOut } = useAuth();
-  const toast = useToast();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const { customer, openAuth } = useAuth();
+  const initial = Array.from(customer?.name.trim() ?? "")[0]?.toUpperCase();
 
   function handleAccountClick() {
     if (!customer) return openAuth("login");
-    signOut();
-    toast.success("You've been signed out. See you soon!");
+    setAccountOpen(true);
   }
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setAccountOpen(false);
+  }, [pathname]);
 
   return (
     <div className="relative h-20 bg-surface/85 backdrop-blur-xl transition-all">
@@ -94,14 +97,19 @@ export default function Navbar() {
             type="button"
             onClick={handleAccountClick}
             aria-label={
-              customer ? `Signed in as ${customer.name}. Sign out` : "Sign in"
+              customer ? `Signed in as ${customer.name}. Open account` : "Sign in"
             }
-            title={
-              customer ? `${customer.name} — click to sign out` : "Sign in"
-            }
+            aria-haspopup={customer ? "dialog" : undefined}
+            title={customer ? customer.name : "Sign in"}
             className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm"
           >
-            <Icon name="person" className="text-on-primary text-[18px]" />
+            {initial ? (
+              <span className="font-label font-bold text-sm leading-none text-on-primary">
+                {initial}
+              </span>
+            ) : (
+              <Icon name="person" className="text-on-primary text-[18px]" />
+            )}
           </button>
         </div>
       </div>
@@ -133,6 +141,8 @@ export default function Navbar() {
           );
         })}
       </nav>
+
+      {accountOpen && customer && <AccountModal onClose={() => setAccountOpen(false)} />}
     </div>
   );
 }
