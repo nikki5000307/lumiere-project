@@ -22,10 +22,10 @@ export default function CustomizationFields({ details, onChange }: Props) {
         Customization Details
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input className={INPUT_CLS} placeholder="Candle type / product" value={details.candleType} onChange={(e) => set("candleType", e.target.value)} />
-        <input className={INPUT_CLS} placeholder="Preferred fragrance" value={details.fragrance} onChange={(e) => set("fragrance", e.target.value)} />
-        <input className={INPUT_CLS} placeholder="Preferred color" value={details.color} onChange={(e) => set("color", e.target.value)} />
-        <input className={INPUT_CLS} placeholder="Size or quantity" value={details.sizeOrQuantity} onChange={(e) => set("sizeOrQuantity", e.target.value)} />
+        <input className={INPUT_CLS} maxLength={100} placeholder="Candle type / product" value={details.candleType} onChange={(e) => set("candleType", e.target.value)} />
+        <input className={INPUT_CLS} maxLength={100} placeholder="Preferred fragrance" value={details.fragrance} onChange={(e) => set("fragrance", e.target.value)} />
+        <input className={INPUT_CLS} maxLength={100} placeholder="Preferred color" value={details.color} onChange={(e) => set("color", e.target.value)} />
+        <input className={INPUT_CLS} maxLength={100} placeholder="Size or quantity" value={details.sizeOrQuantity} onChange={(e) => set("sizeOrQuantity", e.target.value)} />
         <select className={cn(INPUT_CLS, "appearance-none")} value={details.occasion} onChange={(e) => set("occasion", e.target.value)}>
           <option value="" disabled>Occasion</option>
           {OCCASIONS.filter(Boolean).map((o) => <option key={o} value={o}>{o}</option>)}
